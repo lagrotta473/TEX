@@ -5,3 +5,5 @@ gunicorn
 python-decouple
 drf-yasg
 flake8
+django-filter
+djangorestframework-simplejwt

@@ -11,14 +11,26 @@ services:
       - .env
     depends_on:
       - db
-    command: gunicorn mysite.wsgi:application --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS}
+      
+    # --- MUDANÇA CRÍTICA AQUI ---
+    # Saímos do Gunicorn (Produção) para o Runserver (Desenvolvimento)
+    # Isso garante que o CSS do Swagger carregue.
+    command: python manage.py runserver 0.0.0.0:8000
     
-    # --- LIMITES DO WEB (Django) ---
+    # Forçamos o modo Debug para garantir que arquivos estáticos funcionem
+    environment:
+      - DEBUG=True
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=conveniencia_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+
     deploy:
       resources:
         limits:
-          cpus: '0.50'    # Usa no máximo metade de 1 núcleo
-          memory: 512M    # Trava em 512 MegaBytes (Ideal para Dev)
+          cpus: '0.50'
+          memory: 512M
 
   db:
     image: postgres:15
@@ -29,12 +41,11 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       
-    # --- LIMITES DO BANCO (Postgres) ---
     deploy:
       resources:
         limits:
           cpus: '0.50'
-          memory: 512M    # O Postgres adora comer RAM, aqui nós colocamos um freio
+          memory: 512M
 
 volumes:
   postgres_data:
